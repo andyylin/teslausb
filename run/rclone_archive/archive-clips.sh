@@ -3,7 +3,8 @@
 # read the setup variables again because arrays, like RCLONE_FLAGS, don't export to subshells/child scripts
 source /root/bin/envsetup.sh
 
-flags=("-L" "--transfers=1")
+# Clip paths sort oldest-first by name. checkers=1 and check-first stop a newer clip jumping the queue.
+flags=("-L" "--transfers=1" "--checkers=1" "--check-first" "--order-by=name,ascending")
 if [[ -v RCLONE_FLAGS ]]
 then
   flags+=("${RCLONE_FLAGS[@]}")
