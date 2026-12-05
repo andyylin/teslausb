@@ -18,7 +18,7 @@
 > - Set the value to `0`, or leave it unset on an existing installation, to retain upstream behavior and archive all SavedClips footage.
 > - Invalid values are rejected and the archive proceeds without minute-window pruning.
 >
-> See also: [`doc/OneStepSetup.md`](doc/OneStepSetup.md), [`doc/LockChimeRotation.md`](doc/LockChimeRotation.md), and `teslausb_setup_variables.conf.sample`.
+> See also: [`doc/OneStepSetup.md`](doc/OneStepSetup.md), [`doc/LockChimeRotation.md`](doc/LockChimeRotation.md), [`doc/GarageReturnSync.md`](doc/GarageReturnSync.md), and `teslausb_setup_variables.conf.sample`.
 
 ## Intro
 

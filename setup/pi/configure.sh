@@ -370,6 +370,7 @@ function install_archive_scripts () {
   copy_script run/remountfs_rw "$install_path"
   copy_script run/awake_start "$install_path"
   copy_script run/awake_stop "$install_path"
+  copy_script run/garage-return-watch.sh "$install_path"
   copy_script run/filter_savedclips_window.py "$install_path"
   log_progress "Installing archive module scripts"
   copy_script "$archive_module"/verify-and-configure-archive.sh /tmp
@@ -830,3 +831,23 @@ WantedBy=backingfiles.mount
 EOF
 
 systemctl enable teslausb.service
+
+systemctl disable teslausb-garage-watch.service || true
+
+cat << EOF > /lib/systemd/system/teslausb-garage-watch.service
+[Unit]
+Description=TeslaUSB garage return watch
+After=teslausb.service
+Wants=teslausb.service
+
+[Service]
+Type=simple
+ExecStart=/bin/bash /root/bin/garage-return-watch.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl enable teslausb-garage-watch.service
