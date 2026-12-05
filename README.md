@@ -3,10 +3,12 @@
 > [!NOTE]
 > This is a public fork of [`marcone/teslausb`](https://github.com/marcone/teslausb).
 >
-> This default branch tracks upstream and carries two local additions:
+> This default branch tracks upstream. It adds the features and fixes below. Details live in the linked docs, not only in commit messages.
 >
-> 1. `ARCHIVE_SAVEDCLIPS_LAST_MINUTES` archives/uploads only the latest **N minutes** of `SavedClips` clip files per event.
-> 2. [`rotate-lockchime.sh`](rotate-lockchime.sh) safely rotates `LockChime.wav` from a configured directory of WAV files.
+> 1. **SavedClips window.** `ARCHIVE_SAVEDCLIPS_LAST_MINUTES` archives only the latest **N minutes** of clip files in each `SavedClips` event. New installs default to three minutes. Set it to `0`, or leave it unset on an existing install, to archive the whole event. A bad value is ignored and the full event is archived. Clips dropped by the window are marked archived so the next pass does not send them again.
+> 2. **Oldest clip first.** The rclone move uses one checker, checks the list before the first send, and sends in name order. `SavedClips` paths start with the event time, so name order is oldest first. A newer clip cannot jump the queue.
+> 3. **Garage return.** After a drive, the Wi-Fi chip often never rejoins the saved network, so a copy never starts and the car can sleep. `teslausb-garage-watch.service` reads park over Bluetooth, forces that network back, and holds the car with the existing five-minute poke until the copy starts. If the network is still down after 10 minutes, it lets the car sleep. Recording and copying still cannot run at the same time. See [`doc/GarageReturnSync.md`](doc/GarageReturnSync.md).
+> 4. **Lock chime rotation.** [`rotate-lockchime.sh`](rotate-lockchime.sh) replaces `LockChime.wav` from a directory of WAV files and avoids playing the same file twice in a row when it has a choice. See [`doc/LockChimeRotation.md`](doc/LockChimeRotation.md).
 >
 > Example:
 >
@@ -14,17 +16,13 @@
 > export ARCHIVE_SAVEDCLIPS_LAST_MINUTES=3
 > ```
 >
-> - New installs default to three minutes through the sample configuration.
-> - Set the value to `0`, or leave it unset on an existing installation, to retain upstream behavior and archive all SavedClips footage.
-> - Invalid values are rejected and the archive proceeds without minute-window pruning.
->
-> See also: [`doc/OneStepSetup.md`](doc/OneStepSetup.md), [`doc/LockChimeRotation.md`](doc/LockChimeRotation.md), [`doc/GarageReturnSync.md`](doc/GarageReturnSync.md), and `teslausb_setup_variables.conf.sample`.
+> See also: [`doc/OneStepSetup.md`](doc/OneStepSetup.md) and `teslausb_setup_variables.conf.sample`.
 
 ## Intro
 
 Raspberry Pi and other [SBCs](## "Single Board Computers") can emulate a USB drive, so can act as a drive for your Tesla to write dashcam footage to. Because the SBC has full access to the emulated drive, it can:
 
-- automatically copy the recordings to an archive server when you get home
+- automatically copy the recordings to an archive server when the saved network is reachable. This fork also starts that copy after a return to park if the Wi-Fi chip did not rejoin on its own. See the note above.
 - hold both dashcam recordings and music files
 - automatically repair filesystem corruption produced by the Tesla's current failure to properly dismount the USB drives before cutting power to the USB ports
 - serve up a web UI to view or download the recordings
