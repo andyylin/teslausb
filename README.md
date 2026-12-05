@@ -56,7 +56,7 @@ Optional:
 
 ## Installing
 
-To install teslausb on a Raspberry Pi, it is recommended to use the [prebuilt image](https://github.com/marcone/teslausb/releases) and [one step setup instructions](doc/OneStepSetup.md). For other SBCs, start [here](https://github.com/marcone/teslausb/wiki/Installation)
+To install teslausb on a Raspberry Pi, it is recommended to use the [prebuilt image](https://github.com/marcone/teslausb/releases) and [one step setup instructions](doc/OneStepSetup.md). That image still pulls scripts from `marcone/teslausb` unless the config sets `REPO=andyylin` and `BRANCH=main-dev`. Without those two lines, a later setup wipes the fork features. For other SBCs, start [here](https://github.com/marcone/teslausb/wiki/Installation)
 
 ## Contributing
 

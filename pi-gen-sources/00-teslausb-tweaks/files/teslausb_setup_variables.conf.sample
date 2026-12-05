@@ -45,7 +45,10 @@ export SHARE_PASSWORD='password'
 #export ARCHIVE_SERVER=8.8.8.8
 #export RCLONE_DRIVE="remotename"
 #export RCLONE_PATH="remotepathname"
-# The following is optional
+# The following is optional. Extra flags are appended.
+# This fork already sends oldest-clip-first with:
+# --transfers=1 --checkers=1 --check-first --order-by=name,ascending
+# Do not repeat those here.
 #export RCLONE_FLAGS=()
 
 # Variables for NFS archiving
@@ -86,6 +89,8 @@ export SHARE_PASSWORD='password'
 # Optional: archive only the last N minutes of footage from each SavedClips
 # event folder. Default is 3 minutes for new installs.
 # Set to 0 to archive all SavedClips footage instead.
+# Garage-return sync is installed by setup. It is not a setting in this file.
+# See doc/GarageReturnSync.md.
 export ARCHIVE_SAVEDCLIPS_LAST_MINUTES=3
 
 # Notes on sd card and image sizes:
@@ -492,9 +497,7 @@ export TEMPERATURE_POSTARCHIVE=true
 #export DIRTY_RATIO=80
 #export CPU_GOVERNOR=conservative
 
-# Uncomment and change if you want setup scripts to be pulled
-# from a different repo than github.com/marcone/teslausb
-# export REPO=marcone
-
-# Uncomment and change if you want a different branch than main-dev
-# export BRANCH=main-dev
+# This fork: uncomment these so setup pulls andyylin/teslausb, not marcone.
+# A later setup from marcone wipes the fork features.
+export REPO=andyylin
+export BRANCH=main-dev

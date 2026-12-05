@@ -23,4 +23,4 @@ While an archive copy is running, the copy’s own `awake_start` hold keeps the 
 ## Requirements
 
 - Bluetooth wake (`TESLA_BLE_VIN` and paired keys) or another configured keep-awake path used by `awake_start`, so the car can be nudged while waiting for Wi‑Fi.
-- A non-`none` archive setup where `archiveloop` waits for reachability at home.
+- A non-`none` archive setup, so `archiveloop` waits until the archive server is reachable.

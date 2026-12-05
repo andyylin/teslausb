@@ -8,17 +8,23 @@ This is a streamlined process for setting up the Pi. You'll flash a preconfigure
 - This image will work for either _headless_ (tested) or _manual_ (tested less) setup.
 - Currently not tested with the rclone method when using headless setup, however you can specify 'none' as the archive method in the config file, which will configure the pi as a wifi-accessible USB drive, so you can then [configure rclone](./SetupRClone.md) or [configure rsync](./SetupRSync.md) and rerun the setup-teslausb script.
 
-## Fork-specific option (andyylin/teslausb)
+## Fork-specific options (andyylin/teslausb)
 
-This fork adds an optional setting to reduce how much SavedClips footage is archived/uploaded:
+This fork adds four things. The short list is in the [README](../README.md).
 
-```bash
-export ARCHIVE_SAVEDCLIPS_LAST_MINUTES=3
-```
+1. **SavedClips window.** Archive only the latest N minutes of each `SavedClips` event:
 
-When set to a positive integer, only the latest **N minutes** of `SavedClips` clip files are included per event. New installs default to three minutes through the sample configuration. Set it to `0`, or leave it unset on an existing installation, to archive all SavedClips footage. Invalid values are rejected and archiving continues without minute-window pruning.
+   ```bash
+   export ARCHIVE_SAVEDCLIPS_LAST_MINUTES=3
+   ```
 
-This fork also includes an optional [LockChime rotation helper](./LockChimeRotation.md).
+   New installs default to three minutes through the sample configuration. Set it to `0`, or leave it unset on an existing installation, to archive all SavedClips footage. A bad value is ignored and the full event is archived. Clips dropped by the window are marked archived so the next pass does not send them again.
+
+2. **Oldest clip first.** The rclone move already uses one transfer, one checker, a check before the first send, and name order. `SavedClips` paths start with the event time, so name order is oldest first. This is not a setting. Extra `RCLONE_FLAGS` are added after those flags. Do not repeat them.
+
+3. **Garage return.** Setup installs `teslausb-garage-watch.service`. After a drive, the Wi-Fi chip often never rejoins the saved network, so a copy never starts and the car can sleep. The watcher reads park over Bluetooth, forces that network back, and holds the car with the existing five-minute poke until the copy starts. If the network is still down after 10 minutes, it lets the car sleep. There is no setting for this. See [Garage return sync](./GarageReturnSync.md).
+
+4. **Lock chime rotation.** [`rotate-lockchime.sh`](../rotate-lockchime.sh) is optional and is not installed as a service. You run or schedule it yourself. See [LockChime rotation](./LockChimeRotation.md).
 
 ## Configure the SD card before first boot of the Pi
 
@@ -27,7 +33,13 @@ This fork also includes an optional [LockChime rotation helper](./LockChimeRotat
     In Raspberry Pi Imager, you need to click 'Operating System' and then scroll _all the way down_ and select the 'Use custom' option.
 
 1.  Mount the card again, and in the `boot` directory create a `teslausb_setup_variables.conf` file to export the same environment variables normally needed for manual setup (including archive info, Wifi, and push notifications (if desired).
-    A sample conf file is located in the `boot` folder on the SD card. The latest sample is also available [from GitHub](https://github.com/marcone/teslausb/blob/main-dev/pi-gen-sources/00-teslausb-tweaks/files/teslausb_setup_variables.conf.sample).
+    A sample conf file is located in the `boot` folder on the SD card. The latest sample for this fork is [on GitHub](https://github.com/andyylin/teslausb/blob/main-dev/pi-gen-sources/00-teslausb-tweaks/files/teslausb_setup_variables.conf.sample).
+    The published image still pulls scripts from `marcone/teslausb`. To keep the fork features, set these before setup:
+
+    ```bash
+    export REPO=andyylin
+    export BRANCH=main-dev
+    ```
     The sample file contains documentation and suggestions for values.
 
     > **Note** When creating/editing the configuration file on Windows, ensure that it is saved with the correct extension. It is recommended to disable the "hide extensions for known file types" option in Windows so you can see the full file name.

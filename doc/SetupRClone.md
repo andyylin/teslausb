@@ -17,7 +17,7 @@ The easiest way to to configure teslausb for rclone is:
 - edit "/root/teslausb_setup_variables.conf" and change the archive method to `rclone`
 - add the RCLONE_DRIVE and RCLONE_PATH variables to the config, according to the values you used when you configured the rclone remote.
   RCLONE_DRIVE should be a name shown by `rclone listremotes`, and RCLONE_PATH should be a path that exists on the named remote, i.e. `rclone ls "$RCLONE_DRIVE:$RCLONE_PATH"` should not print an error (but it may print nothing, if the path is newly created and currently empty).
-- optionally populate RCLONE_FLAGS with flags to add to the command, i.e. RCLONE_FLAGS=(--checksum). To specify multiple flags: RCLONE_FLAGS=(--flag1 --flag2)
+- optionally populate RCLONE_FLAGS with extra flags to add to the command, i.e. RCLONE_FLAGS=(--checksum). To specify multiple flags: RCLONE_FLAGS=(--flag1 --flag2). This fork already passes `--transfers=1 --checkers=1 --check-first --order-by=name,ascending` on every rclone move, so clips go oldest first. Extra flags are appended. Do not repeat those four.
   ```
   export RCLONE_DRIVE="remotename"
   export RCLONE_PATH="remotepathname"
