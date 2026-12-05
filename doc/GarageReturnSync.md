@@ -2,7 +2,7 @@
 
 The car can record dashcam clips or the box can copy them to the archive, but not at the same time. An archive copy temporarily unplugs the emulated USB drive, copies footage, then plugs it back in.
 
-`archiveloop` starts a copy only after `archive-is-reachable.sh` can reach the configured archive server. It has no hook for when the car parks. After a drive, the Wi‑Fi chip on the box often fails to rejoin the saved home network, so the reachability check never succeeds and the car may go to sleep before a copy starts. A full reboot usually rejoins Wi‑Fi. That gap is what this watcher addresses.
+`archiveloop` starts a copy only after `archive-is-reachable.sh` can reach the configured archive server. It has no hook for when the car parks. After a drive, the Wi‑Fi chip on the box often fails to rejoin the saved network, so the reachability check never succeeds and the car may go to sleep before a copy starts. A full reboot usually rejoins Wi‑Fi. That gap is what this watcher addresses.
 
 ## How it works
 
