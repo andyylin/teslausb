@@ -8,7 +8,7 @@ The car can record dashcam clips or the box can copy them to the archive, but no
 
 A companion service, `teslausb-garage-watch.service`, runs `/root/bin/garage-return-watch.sh`. Setup from this branch installs both the script and the unit file under `/lib/systemd/system/`.
 
-The watcher polls `archiveloop` log markers and environment (including the saved Wi‑Fi SSID and archive server from the running `archiveloop` process). It does not start its own `rclone` job and does not stop an active copy.
+The watcher polls `archiveloop` log markers and environment (including the saved Wi‑Fi SSID and archive server from the running `archiveloop` process). It does not start its own `rclone` job and does not stop a copy. Only `archiveloop` ends a copy when the archive stops being reachable.
 
 When `archiveloop` is in the “waiting for archive to be reachable” state, the car is in park, and the box is not on the saved Wi‑Fi:
 
@@ -18,7 +18,7 @@ When `archiveloop` is in the “waiting for archive to be reachable” state, th
 
 Park is detected over Bluetooth with `tesla-control` reading drive state; only whether the shift state includes park (`P`) matters. Do not log or print the rest of that response.
 
-While an archive copy is running, the copy’s own `awake_start` hold keeps the car awake until the copy finishes. The watcher stops only its extra keep-awake process, not the one owned by the copy. If the saved Wi‑Fi still has not returned after ten minutes, the watcher releases the car so it is not held awake all night.
+While an archive copy is running, the copy’s own `awake_start` hold keeps the car awake until the copy finishes or `archiveloop` stops it because the archive is no longer reachable (two failed reachability checks about a minute apart). The watcher stops only its extra keep-awake process, not the one owned by the copy. If the saved Wi‑Fi still has not returned after ten minutes, the watcher releases the car so it is not held awake all night.
 
 ## Requirements
 
