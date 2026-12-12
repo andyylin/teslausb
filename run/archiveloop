@@ -697,7 +697,8 @@ function archive_teslacam_clips () {
     local -r end_ts=$(date --utc --date "now" +%s)
     local -r delta=$((end_ts - start_ts))
     message+=" in $(convert_seconds_to_nice_time $delta)"
-    /root/bin/send-push-message "$NOTIFICATION_TITLE:" "${message}" finish
+    # A dead network must not sit in this notification and hold the car.
+    timeout 20 /root/bin/send-push-message "$NOTIFICATION_TITLE:" "${message}" finish || true
 
     if [ -e /tmp/archive-error.log ]
     then
@@ -720,6 +721,7 @@ function archive_teslacam_clips () {
   elif [ "$ARCHIVE_COPY_STOPPED_UNREACHABLE" = true ]
   then
     log "Archive not reachable after stopping copy, skipping cleaning step"
+    return 1
   else
     log "Archive not reachable, assuming user drove away, skipping cleaning step"
   fi
