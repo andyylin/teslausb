@@ -116,6 +116,65 @@ function archive_is_reachable () {
   true
 }
 
+ARCHIVE_COPY_STOPPED_UNREACHABLE=false
+
+function stop_copy_transfer_for_job () {
+  local -r job_pid=$1
+  local pid comm
+
+  for pid in $(pgrep -P "$job_pid" 2>/dev/null || true)
+  do
+    comm=$(ps -o comm= -p "$pid" 2>/dev/null || true)
+    case "$comm" in
+      rclone|rsync)
+        kill "$pid" 2>/dev/null || true
+        sleep 2
+        kill -9 "$pid" 2>/dev/null || true
+        return 0
+        ;;
+    esac
+  done
+}
+
+# While archive-clips.sh runs, re-check reachability about once a minute.
+function run_archive_clips_with_reachability_monitor () {
+  ARCHIVE_COPY_STOPPED_UNREACHABLE=false
+  /root/bin/archive-clips.sh "$@" &
+  local -r clips_pid=$!
+  local -i fail_count=0
+
+  while kill -0 "$clips_pid" 2>/dev/null
+  do
+    sleep 60
+    if ! kill -0 "$clips_pid" 2>/dev/null
+    then
+      break
+    fi
+    if archive_is_reachable
+    then
+      fail_count=0
+    else
+      fail_count=$((fail_count + 1))
+      if [ "$fail_count" -ge 2 ]
+      then
+        log "Archive became unreachable; stopping the copy and releasing the car."
+        ARCHIVE_COPY_STOPPED_UNREACHABLE=true
+        stop_copy_transfer_for_job "$clips_pid"
+        break
+      fi
+    fi
+  done
+  if wait "$clips_pid"
+  then
+    return 0
+  fi
+  if [ "$ARCHIVE_COPY_STOPPED_UNREACHABLE" = true ]
+  then
+    return 1
+  fi
+  return 1
+}
+
 function connect_usb_drives_to_host() {
   log "Connecting usb to host..."
   /root/bin/enable_gadget.sh
@@ -585,7 +644,7 @@ function archive_teslacam_clips () {
       echo "${TRIGGER_FILE_ANY}" >> "${triggerlist}"
     fi
 
-    if /root/bin/archive-clips.sh "$overlaymerged" "${sentrylist}" "${triggerdir}" "${triggerlist}"
+    if run_archive_clips_with_reachability_monitor "$overlaymerged" "${sentrylist}" "${triggerdir}" "${triggerlist}"
     then
       message="Archiving completed successfully. "
     else
@@ -658,6 +717,9 @@ function archive_teslacam_clips () {
     else
       log "Skipping cleaning step after archive error"
     fi
+  elif [ "$ARCHIVE_COPY_STOPPED_UNREACHABLE" = true ]
+  then
+    log "Archive not reachable after stopping copy, skipping cleaning step"
   else
     log "Archive not reachable, assuming user drove away, skipping cleaning step"
   fi
