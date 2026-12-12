@@ -1,7 +1,7 @@
 #!/bin/bash
 # While archiveloop is waiting for the garage network, detect park, force the
 # saved Wi-Fi back, and poke the car so it does not sleep before the copy starts.
-# A running copy is left alone. After the copy, this does not keep poking.
+# A running copy is left alone while the archive stays reachable (archiveloop stops it if not). After the copy, this does not keep poking.
 
 set -u
 
